@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Funnel Islas — Mayo 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F5F4F0;color:#2C2C2A;font-size:13px;}
+.header{background:#fff;border-bottom:0.5px solid #D3D1C7;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;}
+.header h1{font-size:16px;font-weight:500;color:#2C2C2A;}
+.header .period{font-size:12px;color:#888780;}
+.body{padding:20px 24px;display:flex;flex-direction:column;gap:20px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;}
+.kpi{background:#fff;border-radius:8px;padding:14px 16px;}
+.kpi-label{font-size:11px;color:#888780;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em;}
+.kpi-val{font-size:22px;font-weight:500;color:#2C2C2A;}
+.kpi-sub{font-size:11px;color:#B4B2A9;margin-top:2px;}
+.kpi-green{color:#3B6D11;} .kpi-red{color:#A32D2D;} .kpi-amber{color:#854F0B;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.row3{display:grid;grid-template-columns:2fr 1fr;gap:16px;}
+.card{background:#fff;border:0.5px solid #D3D1C7;border-radius:10px;padding:16px;}
+.card-title{font-size:12px;font-weight:500;color:#5F5E5A;margin-bottom:14px;text-transform:uppercase;letter-spacing:.05em;}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;font-size:11px;color:#888780;}
+.legend span{display:flex;align-items:center;gap:4px;}
+.leg-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.ch-wrap{position:relative;width:100%;}
+.section-label{font-size:11px;font-weight:500;color:#888780;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;}
+.funnel-rows{display:flex;flex-direction:column;gap:5px;}
+.f-row{display:flex;align-items:center;gap:8px;}
+.f-lbl{width:88px;font-size:11px;color:#888780;text-align:right;flex-shrink:0;}
+.f-track{flex:1;background:#F1EFE8;border-radius:4px;height:20px;overflow:hidden;}
+.f-fill{height:100%;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:10px;font-weight:500;color:#fff;}
+.f-num{width:54px;font-size:11px;color:#888780;text-align:right;}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500;}
+.bg-green{background:#EAF3DE;color:#3B6D11;}
+.bg-red{background:#FCEBEB;color:#A32D2D;}
+.bg-amber{background:#FAEEDA;color:#854F0B;}
+.pct-bar{display:flex;align-items:center;gap:6px;}
+.pct-track{flex:1;background:#F1EFE8;border-radius:3px;height:5px;min-width:40px;}
+.pct-fill{height:100%;border-radius:3px;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{font-size:10px;font-weight:500;color:#888780;text-align:left;padding:5px 8px;border-bottom:0.5px solid #D3D1C7;white-space:nowrap;}
+.tbl td{padding:5px 8px;border-bottom:0.5px solid #F1EFE8;font-size:11px;white-space:nowrap;}
+.tbl tr:last-child td{border-bottom:none;}
+.risk-grid{display:flex;flex-direction:column;gap:6px;}
+.risk-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;background:#FCEBEB;}
+.risk-name{font-size:12px;font-weight:500;color:#A32D2D;flex:1;}
+.risk-detail{font-size:11px;color:#E24B4A;}
+.scatter-note{font-size:11px;color:#888780;margin-top:8px;}
+.tab-bar{display:flex;gap:4px;margin-bottom:16px;}
+.tab-btn{padding:5px 12px;border-radius:6px;border:0.5px solid #D3D1C7;font-size:11px;cursor:pointer;background:#fff;color:#5F5E5A;font-weight:500;}
+.tab-btn.active{background:#2C2C2A;color:#fff;border-color:#2C2C2A;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Funnel de islas — Dashboard operativo</h1>
+  <span class="period">Mayo 2026 · 20 islas · 21 días hábiles</span>
+</div>
+
+<div class="body">
+
+<!-- KPIs -->
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">Abordajes</div><div class="kpi-val">134,799</div><div class="kpi-sub">período completo</div></div>
+  <div class="kpi"><div class="kpi-label">Leads</div><div class="kpi-val">1,715</div><div class="kpi-sub">1.27% conv.</div></div>
+  <div class="kpi"><div class="kpi-label">Referencias</div><div class="kpi-val">166</div><div class="kpi-sub">9.68% de leads</div></div>
+  <div class="kpi"><div class="kpi-label">Ventas</div><div class="kpi-val">150</div><div class="kpi-sub">90.4% de refs</div></div>
+  <div class="kpi"><div class="kpi-label">Meta mes</div><div class="kpi-val">336</div><div class="kpi-sub">islas activas</div></div>
+  <div class="kpi"><div class="kpi-label">Avance vs meta</div><div class="kpi-val kpi-red">44.6%</div><div class="kpi-sub">150 / 336</div></div>
+  <div class="kpi"><div class="kpi-label">Proyección</div><div class="kpi-val kpi-amber">191</div><div class="kpi-sub">cierre estimado</div></div>
+  <div class="kpi"><div class="kpi-label">Islas en riesgo</div><div class="kpi-val kpi-red">7</div><div class="kpi-sub">semáforo rojo</div></div>
+</div>
+
+<!-- Funnel + por gerente -->
+<div class="row2">
+  <div class="card">
+    <div class="card-title">Funnel de conversión</div>
+    <div class="funnel-rows">
+      <div class="f-row"><div class="f-lbl">Abordajes</div><div class="f-track"><div class="f-fill" style="width:100%;background:#3266ad;">100%</div></div><div class="f-num">134,799</div></div>
+      <div class="f-row"><div class="f-lbl">Leads</div><div class="f-track"><div class="f-fill" style="width:1.27%;background:#5DCAA5;min-width:46px;">1.27%</div></div><div class="f-num">1,715</div></div>
+      <div class="f-row"><div class="f-lbl">Referencias</div><div class="f-track"><div class="f-fill" style="width:9.68%;background:#EF9F27;">9.68%</div></div><div class="f-num">166</div></div>
+      <div class="f-row"><div class="f-lbl">Ventas</div><div class="f-track"><div class="f-fill" style="width:90.4%;background:#1D9E75;">90.4%</div></div><div class="f-num">150</div></div>
+    </div>
+    <p style="font-size:10px;color:#B4B2A9;margin-top:10px;">% = conversión desde la etapa anterior</p>
+    <div style="margin-top:14px;padding-top:12px;border-top:0.5px solid #F1EFE8;">
+      <div class="section-label">Conv. total (abordaje → venta)</div>
+      <div style="font-size:20px;font-weight:500;color:#2C2C2A;">0.11%</div>
+      <p style="font-size:11px;color:#888780;margin-top:2px;">1 venta por cada 899 abordajes</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Ventas por gerente</div>
+    <div class="legend">
+      <span><span class="leg-sq" style="background:#3266ad;"></span>Ventas</span>
+      <span><span class="leg-sq" style="background:#D3D1C7;"></span>Meta</span>
+    </div>
+    <div class="ch-wrap" style="height:160px;">
+      <canvas id="cGerente" role="img" aria-label="Ventas vs meta por gerente: Ivan 47/131, Liliana 43/76, Rodrigo 60/129">Ivan 47 vs 131; Liliana 43 vs 76; Rodrigo 60 vs 129.</canvas>
+    </div>
+    <div style="margin-top:14px;border-top:0.5px solid #F1EFE8;padding-top:12px;">
+      <table class="tbl">
+        <tr><th>Gerente</th><th>Ventas</th><th>Meta</th><th>Avance</th></tr>
+        <tr><td>Ivan Marin</td><td>47</td><td>131</td><td><span class="badge bg-red">35.9%</span></td></tr>
+        <tr><td>Liliana Martinez</td><td>43</td><td>76</td><td><span class="badge bg-red">56.6%</span></td></tr>
+        <tr><td>Rodrigo Ugalde</td><td>60</td><td>129</td><td><span class="badge bg-red">46.5%</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Avance por isla + tendencia del mes -->
+<div class="row2">
+  <div class="card">
+    <div class="card-title">Avance vs meta por isla</div>
+    <div class="legend">
+      <span><span class="leg-sq" style="background:#3266ad;"></span>Ventas</span>
+      <span><span class="leg-sq" style="background:#D3D1C7;"></span>Meta mes</span>
+    </div>
+    <div class="ch-wrap" style="height:560px;">
+      <canvas id="cIslas" role="img" aria-label="Ventas reales vs meta mensual por isla, ordenadas por ventas">Avance de 20 islas vs meta.</canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tendencia diaria — ventas mayo</div>
+    <div class="ch-wrap" style="height:200px;">
+      <canvas id="cTrend" role="img" aria-label="Ventas diarias acumuladas en mayo 2026">Tendencia de ventas diarias.</canvas>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="card-title">Comparativo semanal — abordajes</div>
+      <div class="legend">
+        <span><span class="leg-sq" style="background:#3266ad;"></span>Abordajes</span>
+        <span><span class="leg-sq" style="background:#EF9F27;"></span>Ventas</span>
+      </div>
+      <div class="ch-wrap" style="height:170px;">
+        <canvas id="cSemanal" role="img" aria-label="Abordajes y ventas por semana en mayo">Semanas S19-S22 comparado.</canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VPA por isla + CR vs Abordajes scatter -->
+<div class="row2">
+  <div class="card">
+    <div class="card-title">VPA (ventas por abordaje) · análisis por isla</div>
+    <div class="ch-wrap" style="height:280px;">
+      <canvas id="cVPA" role="img" aria-label="Ventas por abordaje por isla, barras horizontales">VPA de cada isla.</canvas>
+    </div>
+    <p class="scatter-note">VPA = ventas / abordajes. Permite comparar eficiencia sin importar el tamaño de la isla.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Conversión rate vs abordajes</div>
+    <div class="ch-wrap" style="height:280px;">
+      <canvas id="cScatter" role="img" aria-label="Diagrama de dispersión: tasa de conversión vs número de abordajes por isla">Scatter: conv % vs abordajes.</canvas>
+    </div>
+    <p class="scatter-note">Islas arriba-derecha = alto volumen y alta conversión. Izquierda abajo = bajo rendimiento.</p>
+  </div>
+</div>
+
+<!-- Días de operación vs VPA -->
+<div class="row3">
+  <div class="card">
+    <div class="card-title">Días de operación vs VPA · maduración</div>
+    <div class="legend">
+      <span><span class="leg-sq" style="background:#3266ad;"></span>Factor 100% (mes 3+)</span>
+      <span><span class="leg-sq" style="background:#EF9F27;"></span>Factor 60% (mes 2)</span>
+      <span><span class="leg-sq" style="background:#E24B4A;"></span>Factor 30% (mes 1)</span>
+    </div>
+    <div class="ch-wrap" style="height:260px;">
+      <canvas id="cMad" role="img" aria-label="Scatter de meses de operación vs VPA, coloreado por factor de maduración">Maduración vs VPA scatter.</canvas>
+    </div>
+    <p class="scatter-note">Las islas nuevas (factor 30%) están en formación. El VPA debe crecer con los meses de operación.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Islas en riesgo</div>
+    <div class="risk-grid">
+      <div class="risk-item"><div class="risk-name">LINDAVISTA</div><div class="risk-detail">0 ventas · 0% avance</div></div>
+      <div class="risk-item"><div class="risk-name">CÚSPIDE</div><div class="risk-detail">1 venta · 12% avance</div></div>
+      <div class="risk-item"><div class="risk-name">SANTA FE</div><div class="risk-detail">2 ventas · 10% avance</div></div>
+      <div class="risk-item"><div class="risk-name">DELTA</div><div class="risk-detail">3 ventas · 15% avance</div></div>
+      <div class="risk-item"><div class="risk-name">TOREO</div><div class="risk-detail">5 ventas · 25% avance</div></div>
+      <div class="risk-item"><div class="risk-name">GRAN SUR</div><div class="risk-detail">7 ventas · 41% avance</div></div>
+      <div class="risk-item"><div class="risk-name">BUENAVISTA</div><div class="risk-detail">8 ventas · 50% avance</div></div>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:0.5px solid #F1EFE8;">
+      <div class="section-label" style="margin-bottom:6px;">Por semáforo</div>
+      <div style="display:flex;gap:8px;">
+        <span class="badge bg-green">🟢 12 islas</span>
+        <span class="badge bg-amber">🟡 1 isla</span>
+        <span class="badge bg-red">🔴 7 islas</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabla detalle -->
+<div class="card">
+  <div class="card-title">Detalle completo por isla</div>
+  <div style="overflow-x:auto;">
+    <table class="tbl" id="detalleTbl"></table>
+  </div>
+</div>
+
+<!-- CAC análisis -->
+<div class="card">
+  <div class="card-title">CAC y margen bruto por isla</div>
+  <div class="legend">
+    <span><span class="leg-sq" style="background:#3266ad;"></span>CAC (MXN)</span>
+    <span><span class="leg-sq" style="background:#EF9F27;"></span>Ticket promedio ($12,000)</span>
+  </div>
+  <div class="ch-wrap" style="height:300px;">
+    <canvas id="cCAC" role="img" aria-label="CAC vs ticket promedio por isla">CAC por isla comparado con ticket de $12,000.</canvas>
+  </div>
+  <p class="scatter-note">Islas con CAC menor a $12,000 generan margen positivo. Las que lo superan operan con pérdida en el período.</p>
+</div>
+
+</div><!-- end body -->
+
+<script>
+const islas = [
+  {id:'ISL-001',name:'BUENAVISTA',gerente:'Ivan',ab:22554,leads:123,refs:9,ventas:8,meta:16,meses:7.03,factor:1,avanceDia:0.620,avanceMes:0.50,semaforo:'🔴',vpa:8/22554,cac:16473,margen:-0.373},
+  {id:'ISL-002',name:'DELTA',gerente:'Ivan',ab:4324,leads:37,refs:5,ventas:6,meta:20,meses:1.27,factor:1,avanceDia:0.186,avanceMes:0.15,semaforo:'🔴',vpa:6/4324,cac:32269,margen:-1.689},
+  {id:'ISL-003',name:'GRAN SUR',gerente:'Ivan',ab:7541,leads:28,refs:7,ventas:7,meta:17,meses:2.6,factor:1,avanceDia:0.511,avanceMes:0.412,semaforo:'🔴',vpa:7/7541,cac:14760,margen:-0.23},
+  {id:'ISL-004',name:'TOREO',gerente:'Ivan',ab:2609,leads:58,refs:6,ventas:5,meta:20,meses:0.8,factor:1,avanceDia:0.311,avanceMes:0.25,semaforo:'🔴',vpa:5/2609,cac:20673,margen:-0.723},
+  {id:'ISL-005',name:'LINDAVISTA',gerente:'Ivan',ab:5099,leads:34,refs:2,ventas:0,meta:13,meses:1.0,factor:1,avanceDia:0,avanceMes:0,semaforo:'🔴',vpa:0,cac:0,margen:0},
+  {id:'ISL-006',name:'SANTA FE',gerente:'Ivan',ab:3998,leads:28,refs:2,ventas:2,meta:20,meses:1.0,factor:1,avanceDia:0.124,avanceMes:0.1,semaforo:'🔴',vpa:2/3998,cac:48121,margen:-3.01},
+  {id:'ISL-007',name:'ROSARIO',gerente:'Liliana',ab:5302,leads:61,refs:19,ventas:15,meta:17,meses:3.13,factor:1,avanceDia:1.095,avanceMes:0.882,semaforo:'🟢',vpa:15/5302,cac:7311,margen:0.391},
+  {id:'ISL-008',name:'NICOLAS ROMERO',gerente:'Liliana',ab:8160,leads:54,refs:4,ventas:14,meta:16,meses:2.6,factor:0.6,avanceDia:1.818,avanceMes:1.458,semaforo:'🟢',vpa:14/8160,cac:5783,margen:0.518},
+  {id:'ISL-009',name:'LUNA PARC',gerente:'Liliana',ab:6994,leads:54,refs:4,ventas:7,meta:12,meses:1.97,factor:0.6,avanceDia:1.207,avanceMes:0.972,semaforo:'🟢',vpa:7/6994,cac:13637,margen:-0.136},
+  {id:'ISL-010',name:'CUSPIDE',gerente:'Liliana',ab:2619,leads:8,refs:0,ventas:1,meta:14,meses:1.1,factor:0.6,avanceDia:0.147,avanceMes:0.119,semaforo:'🔴',vpa:1/2619,cac:107775,margen:-7.98},
+  {id:'ISL-011',name:'MUNDO E',gerente:'Liliana',ab:3204,leads:35,refs:10,ventas:6,meta:17,meses:1.5,factor:0.6,avanceDia:0.732,avanceMes:0.588,semaforo:'🟡',vpa:6/3204,cac:18370,margen:-0.531},
+  {id:'ISL-012',name:'ZUMPANGO',gerente:'Rodrigo',ab:12645,leads:226,refs:35,ventas:15,meta:16,meses:2.6,factor:0.3,avanceDia:3.846,avanceMes:3.125,semaforo:'🟢',vpa:15/12645,cac:7348,margen:0.388},
+  {id:'ISL-013',name:'OCEANIA',gerente:'Rodrigo',ab:6378,leads:86,refs:12,ventas:8,meta:18,meses:1.57,factor:0.3,avanceDia:1.818,avanceMes:1.481,semaforo:'🟢',vpa:8/6378,cac:13257,margen:-0.105},
+  {id:'ISL-014',name:'COSMOPOL',gerente:'Rodrigo',ab:6728,leads:122,refs:18,ventas:7,meta:16,meses:4.7,factor:0.3,avanceDia:1.795,avanceMes:1.458,semaforo:'🟢',vpa:7/6728,cac:18465,margen:-0.539},
+  {id:'ISL-015',name:'CD JARDIN',gerente:'Rodrigo',ab:6956,leads:168,refs:12,ventas:5,meta:15,meses:1.97,factor:0.3,avanceDia:1.389,avanceMes:1.111,semaforo:'🟢',vpa:5/6956,cac:17137,margen:-0.428},
+  {id:'ISL-016',name:'LAS AMERICAS',gerente:'Rodrigo',ab:11238,leads:202,refs:1,ventas:11,meta:16,meses:1.43,factor:0.3,avanceDia:2.821,avanceMes:2.292,semaforo:'🟢',vpa:11/11238,cac:7599,margen:0.367},
+  {id:'ISL-017',name:'ARAGON',gerente:'Rodrigo',ab:8408,leads:144,refs:8,ventas:4,meta:17,meses:1.33,factor:0.3,avanceDia:0.976,avanceMes:0.784,semaforo:'🟢',vpa:4/8408,cac:31338,margen:-1.611},
+  {id:'ISL-018',name:'MARTIN CARRERA',gerente:'Rodrigo',ab:2649,leads:4,refs:1,ventas:4,meta:16,meses:0.83,factor:0.3,avanceDia:1.026,avanceMes:0.833,semaforo:'🟢',vpa:4/2649,cac:24540,margen:-1.045},
+  {id:'ISL-019',name:'TEPOZAN',gerente:'Rodrigo',ab:7393,leads:159,refs:1,ventas:6,meta:15,meses:0.77,factor:0.3,avanceDia:1.667,avanceMes:1.333,semaforo:'🟢',vpa:6/7393,cac:21382,margen:-0.782},
+  {id:'ISL-020',name:'HUB CDMX',gerente:'Ivan',ab:0,leads:84,refs:10,ventas:22,meta:25,meses:11.13,factor:0.3,avanceDia:3.667,avanceMes:2.933,semaforo:'🟢',vpa:0,cac:4894,margen:0.592},
+];
+
+const dailyVentas = [
+  ['01/05',2],['02/05',3],['03/05',1],['05/05',6],['06/05',2],['07/05',3],
+  ['08/05',3],['09/05',6],['10/05',2],['11/05',1],['12/05',5],['13/05',5],
+  ['14/05',4],['15/05',7],['16/05',7],['17/05',8],['18/05',7],['19/05',5],
+  ['20/05',7],['21/05',3],['23/05',5],['24/05',5],['25/05',3],['26/05',8],
+  ['27/05',5],['28/05',9],['29/05',6],['30/05',9],['31/05',7]
+];
+let cumVentas = 0;
+const cumData = dailyVentas.map(d => { cumVentas += d[1]; return cumVentas; });
+
+const weeklyAb  = [40399,37924,31769,28665];
+const weeklyVta = [13+31, 49+42, 74, 2];
+const weekLabels = ['S19 (28 abr–4 may)','S20 (5–11 may)','S21 (12–18 may)','S22 (19–25 may)'];
+
+const isDark = matchMedia('(prefers-color-scheme:dark)').matches;
+const tc = isDark ? '#B4B2A9' : '#888780';
+const gc = isDark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.06)';
+const tPrimary = isDark ? '#E8E7E0' : '#2C2C2A';
+const bg = isDark ? '#2C2C2A' : '#fff';
+
+function baseOpts(indexAxis='x') {
+  return {
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}
+    }
+  };
+}
+
+new Chart(document.getElementById('cGerente'),{
+  type:'bar',
+  data:{
+    labels:['Ivan Marin','Liliana Martinez','Rodrigo Ugalde'],
+    datasets:[
+      {label:'Ventas',data:[47,43,60],backgroundColor:'#3266ad'},
+      {label:'Meta',data:[131,76,129],backgroundColor:'#D3D1C7'}
+    ]
+  },
+  options:{...baseOpts(),plugins:{legend:{display:false}}}
+});
+
+const islasSorted = [...islas].sort((a,b)=>b.ventas-a.ventas);
+new Chart(document.getElementById('cIslas'),{
+  type:'bar',
+  data:{
+    labels:islasSorted.map(i=>i.name),
+    datasets:[
+      {label:'Ventas',data:islasSorted.map(i=>i.ventas),backgroundColor:'#3266ad'},
+      {label:'Meta',data:islasSorted.map(i=>i.meta),backgroundColor:'#D3D1C7'}
+    ]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10}},grid:{color:gc}}
+    }
+  }
+});
+
+new Chart(document.getElementById('cTrend'),{
+  type:'line',
+  data:{
+    labels:dailyVentas.map(d=>d[0]),
+    datasets:[
+      {label:'Ventas acumuladas',data:cumData,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,.08)',fill:true,tension:0.3,pointRadius:2,pointHoverRadius:4},
+      {label:'Ventas diarias',data:dailyVentas.map(d=>d[1]),borderColor:'#3266ad',borderDash:[4,3],backgroundColor:'transparent',tension:0.3,pointRadius:2,pointHoverRadius:4,yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:9},maxRotation:45,autoSkip:true,maxTicksLimit:10},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10}},grid:{color:gc},title:{display:true,text:'Acum.',color:tc,font:{size:10}}},
+      y1:{position:'right',ticks:{color:tc,font:{size:10}},grid:{display:false},title:{display:true,text:'Diarias',color:tc,font:{size:10}}}
+    }
+  }
+});
+
+new Chart(document.getElementById('cSemanal'),{
+  type:'bar',
+  data:{
+    labels:weekLabels,
+    datasets:[
+      {label:'Abordajes',data:weeklyAb,backgroundColor:'#3266ad',yAxisID:'y'},
+      {label:'Ventas',data:weeklyVta,backgroundColor:'#EF9F27',yAxisID:'y1'}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:9}},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10}},grid:{color:gc},title:{display:true,text:'Abordajes',color:tc,font:{size:10}}},
+      y1:{position:'right',ticks:{color:tc,font:{size:10}},grid:{display:false},title:{display:true,text:'Ventas',color:tc,font:{size:10}}}
+    }
+  }
+});
+
+const vpaIslas = [...islas].filter(i=>i.ab>0).sort((a,b)=>b.vpa-a.vpa);
+new Chart(document.getElementById('cVPA'),{
+  type:'bar',
+  data:{
+    labels:vpaIslas.map(i=>i.name),
+    datasets:[{
+      label:'VPA',
+      data:vpaIslas.map(i=>parseFloat((i.vpa*1000).toFixed(3))),
+      backgroundColor:vpaIslas.map(i=>i.semaforo==='🟢'?'#1D9E75':i.semaforo==='🟡'?'#EF9F27':'#E24B4A')
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`VPA: ${ctx.raw.toFixed(3)} ventas/1k abordajes`}}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc},title:{display:true,text:'ventas por 1,000 abordajes',color:tc,font:{size:10}}},
+      y:{ticks:{color:tc,font:{size:9}},grid:{color:gc}}
+    }
+  }
+});
+
+const scatterData = islas.filter(i=>i.ab>0).map(i=>({
+  x:i.ab,
+  y:parseFloat(((i.ventas/i.ab)*100).toFixed(4)),
+  label:i.name,
+  color:i.semaforo==='🟢'?'#1D9E75':i.semaforo==='🟡'?'#EF9F27':'#E24B4A'
+}));
+new Chart(document.getElementById('cScatter'),{
+  type:'scatter',
+  data:{datasets:[{
+    label:'Islas',
+    data:scatterData,
+    backgroundColor:scatterData.map(d=>d.color),
+    pointRadius:6,pointHoverRadius:8
+  }]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw.label}: ${ctx.raw.y.toFixed(3)}% conv · ${ctx.raw.x.toLocaleString()} abordajes`}}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc},title:{display:true,text:'Abordajes',color:tc,font:{size:10}}},
+      y:{ticks:{color:tc,font:{size:10}},grid:{color:gc},title:{display:true,text:'Conv % (ventas/abordajes)',color:tc,font:{size:10}}}
+    }
+  }
+});
+
+const madData = islas.filter(i=>i.ab>0).map(i=>({
+  x:parseFloat(i.meses.toFixed(2)),
+  y:parseFloat((i.vpa*1000).toFixed(3)),
+  label:i.name,
+  color:i.factor===1?'#3266ad':i.factor===0.6?'#EF9F27':'#E24B4A'
+}));
+new Chart(document.getElementById('cMad'),{
+  type:'scatter',
+  data:{datasets:[{
+    label:'Islas',
+    data:madData,
+    backgroundColor:madData.map(d=>d.color),
+    pointRadius:6,pointHoverRadius:8
+  }]},
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.raw.label}: ${ctx.raw.x} meses · VPA ${ctx.raw.y}`}}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:10}},grid:{color:gc},title:{display:true,text:'Meses de operación',color:tc,font:{size:10}}},
+      y:{ticks:{color:tc,font:{size:10}},grid:{color:gc},title:{display:true,text:'VPA (ventas/1k abordajes)',color:tc,font:{size:10}}}
+    }
+  }
+});
+
+const cacIslas = [...islas].filter(i=>i.ventas>0).sort((a,b)=>a.cac-b.cac);
+new Chart(document.getElementById('cCAC'),{
+  type:'bar',
+  data:{
+    labels:cacIslas.map(i=>i.name),
+    datasets:[
+      {label:'CAC (MXN)',data:cacIslas.map(i=>i.cac),backgroundColor:cacIslas.map(i=>i.cac<=12000?'#1D9E75':'#E24B4A')},
+      {label:'Ticket promedio',data:cacIslas.map(()=>12000),type:'line',borderColor:'#EF9F27',borderDash:[5,3],backgroundColor:'transparent',pointRadius:0,tension:0}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': $'+ctx.raw.toLocaleString('es-MX')}}},
+    scales:{
+      x:{ticks:{color:tc,font:{size:9},maxRotation:45},grid:{color:gc}},
+      y:{ticks:{color:tc,font:{size:10},callback:v=>'$'+v.toLocaleString()},grid:{color:gc}}
+    }
+  }
+});
+
+const tbody = document.getElementById('detalleTbl');
+tbody.innerHTML = `<thead><tr>
+  <th>Isla</th><th>Gerente</th><th>Meses</th><th>Abordajes</th><th>Leads</th><th>Refs</th><th>Ventas</th><th>Meta</th><th>Avance día</th><th>Avance mes</th><th>VPA ×1k</th><th>Conv %</th><th>Semáforo</th>
+</tr></thead><tbody>${islas.map(i=>`<tr>
+  <td style="font-weight:500">${i.name}</td>
+  <td style="color:#888780">${i.gerente}</td>
+  <td>${i.meses.toFixed(1)}</td>
+  <td>${i.ab.toLocaleString('es-MX')}</td>
+  <td>${i.leads}</td><td>${i.refs}</td><td style="font-weight:500">${i.ventas}</td><td>${i.meta}</td>
+  <td><div class="pct-bar"><div class="pct-track"><div class="pct-fill" style="width:${Math.min(i.avanceDia*100,100)}%;background:${i.avanceDia>=0.95?'#1D9E75':i.avanceDia>=0.7?'#EF9F27':'#E24B4A'};"></div></div><span style="font-size:10px;color:#888780;min-width:30px;">${(i.avanceDia*100).toFixed(0)}%</span></div></td>
+  <td><span class="badge ${i.avanceMes>=0.95?'bg-green':i.avanceMes>=0.7?'bg-amber':'bg-red'}">${(i.avanceMes*100).toFixed(0)}%</span></td>
+  <td>${i.ab>0?(i.vpa*1000).toFixed(3):'—'}</td>
+  <td>${i.ab>0?((i.ventas/i.ab)*100).toFixed(3)+'%':'—'}</td>
+  <td style="font-size:14px">${i.semaforo}</td>
+</tr>`).join('')}</tbody>`;
+</script>
+</body>
+</html>
